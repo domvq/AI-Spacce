@@ -104,15 +104,16 @@ table.cat th{position:sticky;top:0;background:#0b0c0f;padding:10px 12px}
 .maptools .row{margin:0}
 .mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#0b0c0fd9}
 .mapgrid .fig{border:0;border-radius:0}
-.mchat{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);font-size:14px}
+.mchat{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;border-left:1px solid var(--line);font-size:14px}
 .olist .mchat{border-left:0;border-top:1px solid var(--line);flex:1 1 auto}
-.mchat h4{margin:0;padding:10px 14px;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.22em;color:var(--quiet);border-bottom:1px solid var(--line)}
-.mthread{flex:1 1 auto;overflow:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px;min-height:120px;max-height:360px}
-.mthread .m{white-space:pre-line;line-height:1.45}.mthread .m.you{color:var(--quiet)}.mthread .m.you::before{content:"› "}
-.mform{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}
-.mform input{flex:1;min-width:0;font:15px Barlow,sans-serif;color:var(--ink);background:#000;border:1px solid #3a3d44;border-radius:4px;padding:8px 10px}
-.mform button{font:600 16px Barlow,sans-serif;background:#fff;color:#000;border:0;border-radius:4px;padding:0 12px;cursor:pointer}
-.mchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px}.mchips button{font:13px Barlow,sans-serif;padding:4px 9px;min-height:30px}
+.mthread{flex:1 1 auto;overflow:auto;padding:14px 16px 4px;display:flex;flex-direction:column;gap:10px;min-height:60px;max-height:420px}
+.mthread:empty{display:none}
+.mthread .m{white-space:pre-line;line-height:1.45}.mthread .m.you{color:var(--quiet);align-self:flex-end;text-align:right}
+.mform{display:flex;align-items:center;gap:8px;margin:10px 14px 14px;border-bottom:1px solid #fff6}
+.mform:focus-within{border-bottom-color:#fff}
+.mform input{flex:1;min-width:0;font:15px Barlow,sans-serif;color:var(--ink);background:transparent;border:0;padding:8px 0;outline:none}
+.mform input::placeholder{color:var(--quiet)}
+.mform button{font:600 16px Barlow,sans-serif;background:none;color:#fff;border:0;padding:4px 2px;cursor:pointer}
 .aibadge{background:#000c;color:#fff;border:1px solid #fff6;border-radius:2px;font:600 11px "Barlow Condensed",sans-serif;letter-spacing:.12em;padding:3px 7px;text-transform:uppercase}
 @media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.mchat{border-left:0;border-top:1px solid var(--line)}}
 .olist{border-left:1px solid var(--line);padding:6px 0;font-size:14px}
@@ -544,11 +545,11 @@ const views = {
     box.innerHTML = `<div class="row"><label for="day" class="cond lab">Date</label><input type="date" id="day" value="${esc(day)}" max="${isoDay(new Date())}"><label for="cmpday" class="cond lab">Compare with</label><input type="date" id="cmpday" value="${esc(cmp)}" max="${isoDay(new Date())}"><button type="button" class="chip" id="fires" aria-pressed="${firesOn}">Fire detections</button></div>
       <div class="row">${srcs.map(s => `<button type="button" class="chip" data-src="${s.id}" aria-pressed="${s === cur}">${esc(s.name)}${s.status === 'ended' ? ' · archive only' : s.status === 'retiring' ? ' · retiring' : ''}</button>`).join('')}</div>
       <div class="row"><span class="cond lab">Spectral view</span>${views.map(v => `<button type="button" class="chip" data-view="${v[0]}" aria-pressed="${v === view}" title="${esc(v[3])}">${esc(v[1])}</button>`).join('')}</div>
-      <div class="row"><button type="button" class="chip" id="aiz" aria-pressed="${store.get('aienh') !== 'off'}" title="When you zoom past the satellite's native detail, an AI model sharpens the picture in your browser">AI enhance on zoom</button><button type="button" class="chip" id="hls" aria-pressed="${store.get('hls') !== 'off'}" title="30 m Landsat and Sentinel-2 imagery from the last week, shown when you zoom in close">30 m detail when zoomed in</button></div>
+      <div id="etools" class="maptools" style="margin-top:0"></div>
       <div class="mapgrid"><div class="fig" style="min-height:520px"><div id="map"></div><canvas id="enh" aria-hidden="true"></canvas><div id="swipe" hidden><input type="range" id="swipeR" min="0" max="100" value="50" aria-label="Before and after"></div></div><div class="mchat" id="echat"></div></div>
       <p class="sub" style="margin:0">${swapped ? esc(swapped) + ' ' : ''}${esc(view[3])}${cur.note ? ' ' + esc(cur.note) : ''}</p>
       <div class="analyst">
-        <div class="row"><span class="cond lab">Enhance</span>${ENHANCE.map(e => `<button type="button" class="chip" data-enh="${e[0]}" aria-pressed="${(store.get('enh') || 'none') === e[0]}">${esc(e[1])}</button>`).join('')}</div>
+        <div class="row"><span class="cond lab">Analysis overlay</span>${ENHANCE.map(e => `<button type="button" class="chip" data-enh="${e[0]}" aria-pressed="${(store.get('enh') || 'none') === e[0]}">${esc(e[1])}</button>`).join('')}</div>
         <div class="row"><span class="cond lab">Highlight</span>${MASKS.map(m => `<button type="button" class="chip" data-mask="${m[0]}" aria-pressed="${(store.get('mask') || '') === m[0]}">${esc(m[1])}</button>`).join('')}</div>
         <div class="row"><button type="button" class="btn solid" id="analyze">Analyze this view ▸</button><span class="sub" id="anStatus" style="margin:0"></span></div>
         <div id="anOut"></div>
@@ -563,9 +564,8 @@ const views = {
     whereStrip(box, cur.id, null, `Imagery from its daytime pass on ${day}`);
     if (!window.L) { $('#map').innerHTML = '<div class="empty">Map library did not load.</div>'; return; }
     const map = L.map('map', {worldCopyJump: true, zoomControl: true, maxZoom: 13}).setView(JSON.parse(store.get('mapview') || 'null')?.c || [37, -119], JSON.parse(store.get('mapview') || 'null')?.z || 5);
-    map.attributionControl.addAttribution('NASA GIBS: VIIRS, Blue Marble, HLS (Landsat/Sentinel-2)');
+    map.attributionControl.addAttribution('NASA GIBS: VIIRS, HLS (Landsat/Sentinel-2)');
     const tile = (layer, ext) => L.tileLayer(gibsUrl(layer, day, ext), {maxNativeZoom: 9, maxZoom: 13});
-    blueMarble().addTo(map);
     gibsLayer(gibsUrl(view[2], day, 'jpg'), {zIndex: 2}).addTo(map);
     // 30 m Landsat 8/9 and Sentinel-2 (HLS) from the week before, newest on top, only when zoomed in close
     const hls = L.layerGroup();
@@ -573,14 +573,13 @@ const views = {
       for (const sens of ['HLS_L30_Nadir_BRDF_Adjusted_Reflectance', 'HLS_S30_Nadir_BRDF_Adjusted_Reflectance'])
         hls.addLayer(L.tileLayer(`${GIBS}/${sens}/default/${d2}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`, {minZoom: 10, maxNativeZoom: 12, maxZoom: 13, zIndex: 3 + (8 - k)})); }
     if (store.get('hls') !== 'off') hls.addTo(map);
-    $('#hls').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); store.set('hls', on ? 'on' : 'off'); on ? hls.addTo(map) : map.removeLayer(hls); };
-    $('#aiz').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); store.set('aienh', on ? 'on' : 'off'); map.eachLayer(l => l.options?.ai && l.redraw()); if (on && map.getZoom() > 9) srPipe(); };
+    AN.hls = hls;
     fitWorld(map, $('#map'));
     map.on('zoomend', () => { if (map.getZoom() > 9 && store.get('aienh') !== 'off') srPipe(); });
     const fires = tile(cur.fires || 'VIIRS_NOAA20_Thermal_Anomalies_375m_All', 'png'); if (firesOn) fires.addTo(map);
     $('#fires').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); store.set('fires', on ? 'on' : 'off'); on ? fires.addTo(map) : map.removeLayer(fires); };
     AN.map = map; AN.sat = cur; AN.view = view; AN.day = day; AN.raw = null;
-    applyLook('earth'); mapChat($('#echat'), 'earth');
+    applyLook('earth'); renderLookRows('earth'); mapChat($('#echat'), 'earth');
     map.on('movestart', () => { $('#enh').style.display = 'none'; $('#swipe').hidden = true; });
     map.on('moveend', () => { store.set('mapview', JSON.stringify({c: [map.getCenter().lat, map.getCenter().lng], z: map.getZoom()})); AN.raw = null; if (store.get('enh') && store.get('enh') !== 'none' || store.get('mask')) enhance(); });
     $('#swipeR').oninput = () => drawEnhanced();
@@ -813,7 +812,7 @@ const GibsLayer = window.L ? L.GridLayer.extend({
     return tile;
   }
 }) : null;
-const gibsLayer = (urls, opt) => new GibsLayer({urls: [].concat(urls), native: 9, fill: true, ai: true, maxZoom: 14, ...opt});
+const gibsLayer = (urls, opt) => new GibsLayer({urls: [].concat(urls), native: 9, fill: false, ai: true, maxZoom: 14, ...opt});
 const blueMarble = () => gibsLayer(BLUE_MARBLE, {native: 8, fill: false, ai: false, zIndex: 1});
 // keep the world filling the frame: no grey/black above the poles, no zooming out past one world height
 function fitWorld(map, el){
@@ -826,10 +825,11 @@ function fitWorld(map, el){
 
 /* image adjustments the chat can make, live on the map (CSS/SVG filters: instant, and they stay while you pan) */
 const LOOK0 = {b: 1, c: 1, s: 1, sharp: 0, pal: ''};
-const LOOK = {earth: {...LOOK0, ...JSON.parse(store.get('look-earth') || '{}')}, orbit: {...LOOK0, pal: 'mono', ...JSON.parse(store.get('look-orbit') || '{}')}};
+const LOOK_DEFAULT = {earth: {...LOOK0}, orbit: {...LOOK0, b: 0.75, c: 1.1, pal: 'mono'}};
+const LOOK = {earth: {...LOOK_DEFAULT.earth, ...JSON.parse(store.get('look2-earth') || '{}')}, orbit: {...LOOK_DEFAULT.orbit, ...JSON.parse(store.get('look2-orbit') || '{}')}};
 function applyLook(kind){
   const m = kind === 'earth' ? AN.map : orbit.map, L0 = LOOK[kind]; if (!m) return;
-  store.set('look-' + kind, JSON.stringify(L0));
+  store.set('look2-' + kind, JSON.stringify(L0));
   const svg = L0.pal === 'heat' ? (L0.sharp ? 'url(#heat-sh1)' : 'url(#heat)') : L0.sharp ? `url(#sh${Math.min(2, L0.sharp)})` : '';
   const css = [L0.pal === 'mono' ? 'grayscale(1)' : '', `brightness(${L0.b.toFixed(2)})`, `contrast(${L0.c.toFixed(2)})`, L0.pal === 'mono' ? '' : `saturate(${L0.s.toFixed(2)})`, svg].filter(Boolean).join(' ');
   m.getPane('tilePane').style.filter = css;
@@ -844,7 +844,7 @@ async function mapCommand(kind, q){
   const s = q.toLowerCase(), m = kind === 'earth' ? AN.map : orbit.map, L0 = LOOK[kind], said = [];
   let did = false;
   const more = /\b(more|increase|higher|boost|up|raise)\b/.test(s), less = /\b(less|decrease|lower|reduce|down)\b/.test(s);
-  if (/\b(reset|original|undo|normal|default)\b/.test(s)) { Object.assign(L0, {...LOOK0, pal: kind === 'orbit' ? 'mono' : ''}); said.push('Back to the original look.'); did = true; }
+  if (/\b(reset|original|undo|normal|default)\b/.test(s)) { Object.assign(L0, LOOK_DEFAULT[kind]); said.push('Back to the original look.'); did = true; }
   if (/bright|lighte?n|lighter|too dark|darkness down/.test(s) && !/less bright|too bright/.test(s)) { L0.b = Math.min(2.2, L0.b * 1.2); did = true; }
   if (/dark(en|er)|dimm?(er)?\b|too bright|less bright|lightness down/.test(s)) { L0.b = Math.max(0.4, L0.b / 1.2); did = true; }
   if (/contrast/.test(s)) { L0.c = less ? Math.max(0.5, L0.c / 1.2) : Math.min(2.2, L0.c * 1.2); did = true; }
@@ -853,12 +853,12 @@ async function mapCommand(kind, q){
   if (/\bheat\b|false colou?r|thermal|heat ?map/.test(s)) { L0.pal = 'heat'; did = true; }
   if (/natural|true colou?r|in colou?r|full colou?r|normal colou?r/.test(s) && !/snow|burn/.test(s)) { L0.pal = ''; did = true; }
   if (/sharp|definition|crisp|clearer|detail|resolution|focus/.test(s)) { L0.sharp = less ? Math.max(0, L0.sharp - 1) : Math.min(2, L0.sharp + 1); did = true;
-    if (!less && kind === 'earth') { store.set('aienh', 'on'); $('#aiz')?.setAttribute('aria-pressed', 'true'); said.push('AI super-resolution is on: zoom in past the native detail and tiles are redrawn by the AI model.'); } }
+    if (!less && kind === 'earth') { store.set('aienh', 'on');  said.push('AI super-resolution is on: zoom in past the native detail and tiles are redrawn by the AI model.'); } }
   if (/\benhance|improve|make it (look )?better|clean (it )?up/.test(s) && !did) { L0.c = Math.max(L0.c, 1.15); L0.s = Math.max(L0.s, 1.15); L0.sharp = Math.max(L0.sharp, 1); did = true;
-    if (kind === 'earth') { store.set('aienh', 'on'); $('#aiz')?.setAttribute('aria-pressed', 'true'); }
+    if (kind === 'earth') { store.set('aienh', 'on');  }
     said.push(kind === 'earth' ? 'Enhanced: a little more contrast and colour, light sharpening, and AI super-resolution when you zoom in close.' : 'Enhanced: a little more contrast and colour, with light sharpening.'); }
-  if (/(turn|switch) off (the )?ai|ai (enhance )?off|no ai/.test(s)) { store.set('aienh', 'off'); $('#aiz')?.setAttribute('aria-pressed', 'false'); said.push('AI super-resolution is off. Zoomed-in tiles are plain stretched pixels again.'); did = true; }
-  if (did) { applyLook(kind); if (/AI super|AI enhance/.test(said.join(' ')) && kind === 'earth') m.eachLayer(l => l.redraw && l.options?.ai && l.redraw()); return (said.length ? said.join(' ') + ' ' : '') + (/\b(reset|original|undo|normal|default)\b/.test(s) ? '' : `Now: ${lookText(L0)}. Say "reset" for the original.`); }
+  if (/(turn|switch) off (the )?ai|ai (enhance )?off|no ai/.test(s)) { store.set('aienh', 'off');  said.push('AI super-resolution is off. Zoomed-in tiles are plain stretched pixels again.'); did = true; }
+  if (did) { applyLook(kind); renderLookRows(kind); if (/AI super|AI enhance/.test(said.join(' ')) && kind === 'earth') m.eachLayer(l => l.redraw && l.options?.ai && l.redraw()); return (said.length ? said.join(' ') + ' ' : '') + (/\b(reset|original|undo|normal|default)\b/.test(s) ? '' : `Now: ${lookText(L0)}. Say "reset" for the original.`); }
   // map moves
   if (/zoom in|closer/.test(s)) { m.zoomIn(); return 'Zoomed in.' + (kind === 'earth' && m.getZoom() >= 9 ? ' Past this level the AI redraws tiles (and 30 m detail appears where Landsat or Sentinel-2 passed recently).' : ''); }
   if (/zoom out|further|whole (world|earth)/.test(s)) { /whole/.test(s) ? m.setZoom(m.getMinZoom()) : m.zoomOut(); return 'Zoomed out.'; }
@@ -900,11 +900,8 @@ async function mapCommand(kind, q){
   return null; // not a map command: let the question engine answer
 }
 function mapChat(el, kind){
-  const hints = kind === 'earth' ? ['Enhance the image', 'Brighter', 'More contrast', 'Increase definition', 'Show snow and ice', 'What do you see here?']
-    : ['Where is the ISS?', 'Which satellites watch the oceans?', 'Show night lights', 'Heat colours', 'Brighter', 'Reset'];
-  el.innerHTML = `<h4 class="cond">ASK THE MAP</h4><div class="mthread" aria-live="polite"><div class="m">${kind === 'earth' ? 'Ask about this view, or tell me how to change the picture: brighter, darker, more contrast, sharper, enhance, black and white, heat colours, reset.' : 'Ask about any satellite (where it is, what it measures), or change the picture: show snow and ice, burn scars, night lights; brighter, contrast, heat colours, reset.'}</div></div>
-    <form class="mform"><input type="text" aria-label="Ask the map" placeholder="${kind === 'earth' ? 'e.g. enhance, brighter, what do you see?' : 'e.g. where is Landsat 9?'}"><button type="submit" aria-label="Send">↑</button></form>
-    <div class="mchips">${hints.map(x => `<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>`;
+  el.innerHTML = `<div class="mthread" aria-live="polite"></div>
+    <form class="mform"><input type="text" aria-label="Ask the map" placeholder="${kind === 'earth' ? 'Ask about this view, or say “brighter”…' : 'Ask about a satellite…'}"><button type="submit" aria-label="Send">↑</button></form>`;
   const th = el.querySelector('.mthread'), inp = el.querySelector('input');
   const say = (cls, t) => { const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = t; th.append(d); th.scrollTop = th.scrollHeight; return d; };
   const go = async q => {
@@ -920,7 +917,6 @@ function mapChat(el, kind){
     th.scrollTop = th.scrollHeight;
   };
   el.querySelector('form').onsubmit = e => { e.preventDefault(); go(inp.value); };
-  el.querySelectorAll('.mchips button').forEach(b => b.onclick = () => go(b.textContent));
 }
 
 /* the Satellites map's own views and colours */
@@ -932,13 +928,29 @@ function orbitTop(){
   return v[0] === 'night' ? gibsLayer(NIGHT_LIGHTS, {native: 8, fill: false, ai: false, zIndex: 2}) : gibsLayer(gibsUrl(v[2], isoDay(new Date(Date.now() - 864e5)), 'jpg'), {zIndex: 2, ai: false});
 }
 function renderOrbitTools(){
-  const v = store.get('oview') || 'tc', L0 = LOOK.orbit, col = L0.pal === 'heat' ? 'heat' : L0.pal === 'mono' ? 'mono' : L0.c >= 1.4 ? 'contrast' : '';
-  $('#otools').innerHTML = `<div class="row"><span class="cond lab">Spectral view</span>${OVIEWS.map(x => `<button type="button" class="chip" data-oview="${x[0]}" aria-pressed="${x[0] === v}">${esc(x[1])}</button>`).join('')}</div>
-    <div class="row"><span class="cond lab">Colour</span>${OCOLORS.map(x => `<button type="button" class="chip" data-ocol="${x[0]}" aria-pressed="${x[0] === col}">${esc(x[1])}</button>`).join('')}</div>`;
+  const v = store.get('oview') || 'tc';
+  $('#otools').innerHTML = `<div class="row"><span class="cond lab">Spectral view</span>${OVIEWS.map(x => `<button type="button" class="chip" data-oview="${x[0]}" aria-pressed="${x[0] === v}">${esc(x[1])}</button>`).join('')}</div><div id="olook" style="display:contents"></div>`;
   $('#otools').querySelectorAll('[data-oview]').forEach(b => b.onclick = () => setOrbitView(b.dataset.oview));
-  $('#otools').querySelectorAll('[data-ocol]').forEach(b => b.onclick = () => {
-    const c = b.dataset.ocol; Object.assign(L0, {pal: c === 'mono' ? 'mono' : c === 'heat' ? 'heat' : '', c: c === 'contrast' ? 1.6 : 1, b: c === 'contrast' ? 0.95 : L0.b, s: c === 'contrast' ? 1.3 : 1});
-    applyLook('orbit'); renderOrbitTools(); });
+  renderLookRows('orbit');
+}
+/* colour and image rows, the same for both maps; image buttons do exactly what the chat would do */
+const IMG_ACTS = [['reset', 'Original'], ['enhance the image', 'Enhance'], ['brighter', 'Brighter'], ['darker', 'Darker'], ['more contrast', 'More contrast'], ['sharpen', 'Sharpen']];
+function renderLookRows(kind){
+  const el = kind === 'earth' ? $('#etools') : $('#olook'); if (!el) return;
+  const L0 = LOOK[kind], col = L0.pal === 'heat' ? 'heat' : L0.pal === 'mono' ? 'mono' : L0.c >= 1.4 ? 'contrast' : '';
+  const D = LOOK_DEFAULT[kind], plain = L0.b === D.b && L0.c === D.c && L0.s === D.s && !L0.sharp && L0.pal === D.pal;
+  el.innerHTML = `<div class="row"><span class="cond lab">Colour</span>${OCOLORS.map(x => `<button type="button" class="chip" data-col="${x[0]}" aria-pressed="${x[0] === col}">${esc(x[1])}</button>`).join('')}</div>
+    <div class="row"><span class="cond lab">Image</span>${IMG_ACTS.map(x => `<button type="button" class="chip" data-act="${esc(x[0])}" aria-pressed="${x[0] === 'reset' ? plain : x[0] === 'sharpen' ? !!L0.sharp : false}">${esc(x[1])}</button>`).join('')}${kind === 'earth'
+      ? `<button type="button" class="chip" data-tog="aienh" aria-pressed="${store.get('aienh') !== 'off'}" title="Past the satellite's own detail, an AI model redraws the map sharper, in your browser">AI enhance on zoom</button><button type="button" class="chip" data-tog="hls" aria-pressed="${store.get('hls') !== 'off'}" title="Real 30 m Landsat and Sentinel-2 pictures from the last week when you zoom in close">30 m detail</button>` : ''}</div>`;
+  el.querySelectorAll('[data-col]').forEach(b => b.onclick = () => {
+    const c = b.dataset.col, D = LOOK_DEFAULT[kind]; Object.assign(L0, {pal: c === 'mono' ? 'mono' : c === 'heat' ? 'heat' : '', c: c === 'contrast' ? 1.6 : D.c, b: c === 'contrast' ? Math.max(D.b, 0.95) : L0.b, s: c === 'contrast' ? 1.3 : 1});
+    applyLook(kind); renderLookRows(kind); });
+  el.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => { await mapCommand(kind, b.dataset.act); renderLookRows(kind); });
+  el.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => {
+    const k = b.dataset.tog, on = store.get(k) === 'off'; store.set(k, on ? 'on' : 'off');
+    if (k === 'hls' && AN.hls) on ? AN.hls.addTo(AN.map) : AN.map.removeLayer(AN.hls);
+    if (k === 'aienh' && AN.map) { AN.map.eachLayer(l => l.options?.ai && l.redraw && l.redraw()); if (on && AN.map.getZoom() > 9) srPipe(); }
+    renderLookRows(kind); });
 }
 const ENHANCE = [['none', 'Original'], ['auto', 'Auto contrast'], ['sharp', 'Sharpen'], ['dehaze', 'Cut haze'], ['vivid', 'Vivid']];
 const MASKS = [['cloud', 'Cloud'], ['water', 'Water'], ['veg', 'Vegetation'], ['haze', 'Haze / smoke'], ['burn', 'Burned / dark soil'], ['fire', 'Fire']];
@@ -1138,8 +1150,7 @@ const orbit = {map: null, marks: {}, dots: null, layer: store.get('layer') || 'c
 function orbitBase(){
   if (!window.L || orbit.map) return;
   orbit.map = L.map('orbitmap', {worldCopyJump: true, zoomControl: true, minZoom: 1, maxZoom: 9, preferCanvas: true}).setView([20, -40], 2);
-  orbit.map.attributionControl.addAttribution('NASA GIBS (VIIRS, Blue Marble) · orbits CelesTrak');
-  blueMarble().addTo(orbit.map);
+  orbit.map.attributionControl.addAttribution('NASA GIBS (VIIRS) · orbits CelesTrak');
   orbit.top = orbitTop().addTo(orbit.map);
   orbit.dots = L.layerGroup().addTo(orbit.map);
   fitWorld(orbit.map, $('#orbitmap'));
