@@ -1,0 +1,51 @@
+# Cloudflare Worker config for the public gateway (worker.js).
+# Deploy:  npx wrangler deploy
+# Put the Worker on a custom domain (e.g. data.yourdomain.com), not workers.dev:
+# Cloudflare recommends it for production and the cache needs it to work reliably.
+
+name = "satellite-explorer-gateway"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# routes = [{ pattern = "data.yourdomain.com", custom_domain = true }]
+
+[vars]
+ALLOWED_ORIGIN = ""              # your site, e.g. "https://yourdomain.com" (blank = any site may use the gateway)
+USER_AGENT = "satellite-explorer-gateway (you@example.com)"   # NWS asks for contact details
+AI_DAILY_PER_VISITOR = "5"       # free AI image analyses per visitor per day
+AI_DAILY_TOTAL = "200"           # AI analyses for the whole site per day (your spending ceiling)
+
+# Secrets (set with: npx wrangler secret put NAME). Use keys that are NOT the ones your backend agents use.
+#   PUBLIC_NASA_API_KEY   a second api.nasa.gov key, just for the website
+#   PUBLIC_FIRMS_MAP_KEY  a second FIRMS MAP_KEY, just for the website
+#   LLM_BASE_URL, LLM_API_KEY, LLM_MODEL   vision AI; give this key its own spending cap at the provider
+#   VISITOR_SALT          any long random string (visitors are counted by a salted hash, never by raw IP)
+
+# Daily AI counters. Create with: npx wrangler kv namespace create USAGE  (then paste the id)
+[[kv_namespaces]]
+binding = "USAGE"
+id = "PASTE_KV_NAMESPACE_ID"
+
+# Each visitor: 120 feed requests a minute (cached ones count too)
+[[ratelimits]]
+name = "VISITOR_LIMIT"
+namespace_id = "1101"
+  [ratelimits.simple]
+  limit = 120
+  period = 60
+
+# The whole site: 30 uncached calls a minute to any one source (NASA, NOAA...). Past that, visitors get the last good copy.
+[[ratelimits]]
+name = "UPSTREAM_LIMIT"
+namespace_id = "1102"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# Each visitor: at most 3 AI analyses a minute (on top of the daily limit)
+[[ratelimits]]
+name = "AI_BURST_LIMIT"
+namespace_id = "1103"
+  [ratelimits.simple]
+  limit = 3
+  period = 60
