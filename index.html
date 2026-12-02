@@ -97,10 +97,27 @@ table.cat th{position:sticky;top:0;background:#0b0c0f;padding:10px 12px}
 .orbit{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:28px;background:#0b0c0fd9}
 .orbit .fig{border:0;border-radius:0;min-height:380px}
 #orbitmap{position:absolute;inset:0;background:#000}
-#orbitmap .leaflet-tile-pane{filter:grayscale(1) brightness(.75) contrast(1.1)}
+.orbit .fig{min-height:460px}
+.olist{display:flex;flex-direction:column;min-height:0}
+#olist{flex:0 1 auto;overflow:auto;max-height:190px}
+.maptools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:28px}
+.maptools .row{margin:0}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#0b0c0fd9}
+.mapgrid .fig{border:0;border-radius:0}
+.mchat{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);font-size:14px}
+.olist .mchat{border-left:0;border-top:1px solid var(--line);flex:1 1 auto}
+.mchat h4{margin:0;padding:10px 14px;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.22em;color:var(--quiet);border-bottom:1px solid var(--line)}
+.mthread{flex:1 1 auto;overflow:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px;min-height:120px;max-height:360px}
+.mthread .m{white-space:pre-line;line-height:1.45}.mthread .m.you{color:var(--quiet)}.mthread .m.you::before{content:"› "}
+.mform{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}
+.mform input{flex:1;min-width:0;font:15px Barlow,sans-serif;color:var(--ink);background:#000;border:1px solid #3a3d44;border-radius:4px;padding:8px 10px}
+.mform button{font:600 16px Barlow,sans-serif;background:#fff;color:#000;border:0;border-radius:4px;padding:0 12px;cursor:pointer}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px}.mchips button{font:13px Barlow,sans-serif;padding:4px 9px;min-height:30px}
+.aibadge{background:#000c;color:#fff;border:1px solid #fff6;border-radius:2px;font:600 11px "Barlow Condensed",sans-serif;letter-spacing:.12em;padding:3px 7px;text-transform:uppercase}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.mchat{border-left:0;border-top:1px solid var(--line)}}
 .olist{border-left:1px solid var(--line);padding:6px 0;font-size:14px}
-.olist div{padding:9px 16px;border-bottom:1px solid var(--line)}
-.olist b{font-weight:600}.olist span{display:block;color:var(--quiet);font-size:13px}
+.olist>.lpick,#olist>div{padding:9px 16px;border-bottom:1px solid var(--line)}
+#olist b{font-weight:600}#olist span{display:block;color:var(--quiet);font-size:13px}
 .sat-lbl{background:#000c;color:#fff;border:1px solid #fff6;border-radius:2px;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;padding:2px 6px;box-shadow:none}
 .sat-lbl::before{display:none}
 @media(max-width:820px){.orbit{grid-template-columns:minmax(0,1fr)}.olist{border-left:0;border-top:1px solid var(--line)}}
@@ -191,7 +208,14 @@ code{font-size:13px}
   <div class="wrap">
     <h2 class="big">Satellites</h2>
     <p class="sub">Every satellite we track, where it is right now, and six live feeds. Switch the map to see every tracked satellite in orbit.</p>
-    <div class="orbit" aria-label="Where the satellites are now"><div class="fig"><div id="orbitmap"></div></div><div class="olist"><div class="lpick"><label for="layer">Show</label><select id="layer"></select></div><div id="olist"><div><b>Locating satellites…</b></div></div></div></div>
+    <div class="maptools" id="otools"></div>
+    <div class="orbit" style="margin-top:12px" aria-label="Where the satellites are now"><div class="fig"><div id="orbitmap"></div></div><div class="olist"><div class="lpick"><label for="layer">Show</label><select id="layer"></select></div><div id="olist"><div><b>Locating satellites…</b></div></div><div class="mchat" id="ochat"></div></div></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <filter id="sh1"><feConvolveMatrix order="3" kernelMatrix="0 -0.5 0 -0.5 3 -0.5 0 -0.5 0" preserveAlpha="true"/></filter>
+      <filter id="sh2"><feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 5 -1 0 -1 0" preserveAlpha="true"/></filter>
+      <filter id="heat" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 .1 .6 1 1"/><feFuncG type="table" tableValues="0 .05 .2 .7 1"/><feFuncB type="table" tableValues=".25 .55 .2 .1 .9"/></feComponentTransfer></filter>
+      <filter id="heat-sh1" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.5 0 -0.5 3 -0.5 0 -0.5 0" preserveAlpha="true"/><feColorMatrix type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 .1 .6 1 1"/><feFuncG type="table" tableValues="0 .05 .2 .7 1"/><feFuncB type="table" tableValues=".25 .55 .2 .1 .9"/></feComponentTransfer></filter>
+    </defs></svg>
     <div class="cat-head"><div><h3 class="cond">Satellite catalog</h3><p class="sub" id="catcount"></p></div><input type="text" id="catq" placeholder="Search name, agency or what it measures" autocomplete="off" aria-label="Search satellites"></div>
     <div class="row" id="catchips" style="margin-top:12px"></div>
     <div class="scroll catwrap"><table class="cat"><thead><tr><th>Satellite</th><th>Measures</th><th>Orbit</th><th>Position now</th><th>Data</th><th></th></tr></thead><tbody id="catbody"></tbody></table></div>
@@ -251,7 +275,7 @@ const ago = d => { const m = Math.round((Date.now() - d) / 6e4); return m < 1 ? 
 const km = v => v >= 1e6 ? (v / 1e6).toFixed(1) + ' million km' : Math.round(v).toLocaleString() + ' km';
 // Backend settings: fill these in before publishing. Visitors never see or change them.
 const SITE = {
-  gateway: '',    // public gateway (worker.js), e.g. 'https://data.yourdomain.com/?url='
+  gateway: 'https://satellite-explorer-gateway.domhasaball.workers.dev/?url=',    // public gateway (worker.js), e.g. 'https://data.yourdomain.com/?url='
   vision: '',     // vision AI route, e.g. 'https://data.yourdomain.com/analyze'
   forecast: '',   // forecast model API base, e.g. 'https://api.yourdomain.com' (leave empty until the model is live)
 };
@@ -520,7 +544,8 @@ const views = {
     box.innerHTML = `<div class="row"><label for="day" class="cond lab">Date</label><input type="date" id="day" value="${esc(day)}" max="${isoDay(new Date())}"><label for="cmpday" class="cond lab">Compare with</label><input type="date" id="cmpday" value="${esc(cmp)}" max="${isoDay(new Date())}"><button type="button" class="chip" id="fires" aria-pressed="${firesOn}">Fire detections</button></div>
       <div class="row">${srcs.map(s => `<button type="button" class="chip" data-src="${s.id}" aria-pressed="${s === cur}">${esc(s.name)}${s.status === 'ended' ? ' · archive only' : s.status === 'retiring' ? ' · retiring' : ''}</button>`).join('')}</div>
       <div class="row"><span class="cond lab">Spectral view</span>${views.map(v => `<button type="button" class="chip" data-view="${v[0]}" aria-pressed="${v === view}" title="${esc(v[3])}">${esc(v[1])}</button>`).join('')}</div>
-      <div class="fig" style="min-height:500px"><div id="map"></div><canvas id="enh" aria-hidden="true"></canvas><div id="swipe" hidden><input type="range" id="swipeR" min="0" max="100" value="50" aria-label="Before and after"></div></div>
+      <div class="row"><button type="button" class="chip" id="aiz" aria-pressed="${store.get('aienh') !== 'off'}" title="When you zoom past the satellite's native detail, an AI model sharpens the picture in your browser">AI enhance on zoom</button><button type="button" class="chip" id="hls" aria-pressed="${store.get('hls') !== 'off'}" title="30 m Landsat and Sentinel-2 imagery from the last week, shown when you zoom in close">30 m detail when zoomed in</button></div>
+      <div class="mapgrid"><div class="fig" style="min-height:520px"><div id="map"></div><canvas id="enh" aria-hidden="true"></canvas><div id="swipe" hidden><input type="range" id="swipeR" min="0" max="100" value="50" aria-label="Before and after"></div></div><div class="mchat" id="echat"></div></div>
       <p class="sub" style="margin:0">${swapped ? esc(swapped) + ' ' : ''}${esc(view[3])}${cur.note ? ' ' + esc(cur.note) : ''}</p>
       <div class="analyst">
         <div class="row"><span class="cond lab">Enhance</span>${ENHANCE.map(e => `<button type="button" class="chip" data-enh="${e[0]}" aria-pressed="${(store.get('enh') || 'none') === e[0]}">${esc(e[1])}</button>`).join('')}</div>
@@ -537,12 +562,25 @@ const views = {
     $('#analyze').onclick = () => analyzeView();
     whereStrip(box, cur.id, null, `Imagery from its daytime pass on ${day}`);
     if (!window.L) { $('#map').innerHTML = '<div class="empty">Map library did not load.</div>'; return; }
-    const map = L.map('map', {worldCopyJump: true, zoomControl: true}).setView(JSON.parse(store.get('mapview') || 'null')?.c || [37, -119], JSON.parse(store.get('mapview') || 'null')?.z || 5);
-    const tile = (layer, ext) => L.tileLayer(gibsUrl(layer, day, ext), {maxNativeZoom: 9, maxZoom: 12, attribution: 'NASA GIBS'});
-    tile(view[2], 'jpg').addTo(map);
+    const map = L.map('map', {worldCopyJump: true, zoomControl: true, maxZoom: 13}).setView(JSON.parse(store.get('mapview') || 'null')?.c || [37, -119], JSON.parse(store.get('mapview') || 'null')?.z || 5);
+    map.attributionControl.addAttribution('NASA GIBS: VIIRS, Blue Marble, HLS (Landsat/Sentinel-2)');
+    const tile = (layer, ext) => L.tileLayer(gibsUrl(layer, day, ext), {maxNativeZoom: 9, maxZoom: 13});
+    blueMarble().addTo(map);
+    gibsLayer(gibsUrl(view[2], day, 'jpg'), {zIndex: 2}).addTo(map);
+    // 30 m Landsat 8/9 and Sentinel-2 (HLS) from the week before, newest on top, only when zoomed in close
+    const hls = L.layerGroup();
+    for (let k = 8; k >= 1; k--) { const d2 = isoDay(new Date(Date.parse(day + 'T12:00:00Z') - k * 864e5));
+      for (const sens of ['HLS_L30_Nadir_BRDF_Adjusted_Reflectance', 'HLS_S30_Nadir_BRDF_Adjusted_Reflectance'])
+        hls.addLayer(L.tileLayer(`${GIBS}/${sens}/default/${d2}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`, {minZoom: 10, maxNativeZoom: 12, maxZoom: 13, zIndex: 3 + (8 - k)})); }
+    if (store.get('hls') !== 'off') hls.addTo(map);
+    $('#hls').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); store.set('hls', on ? 'on' : 'off'); on ? hls.addTo(map) : map.removeLayer(hls); };
+    $('#aiz').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); store.set('aienh', on ? 'on' : 'off'); map.eachLayer(l => l.options?.ai && l.redraw()); if (on && map.getZoom() > 9) srPipe(); };
+    fitWorld(map, $('#map'));
+    map.on('zoomend', () => { if (map.getZoom() > 9 && store.get('aienh') !== 'off') srPipe(); });
     const fires = tile(cur.fires || 'VIIRS_NOAA20_Thermal_Anomalies_375m_All', 'png'); if (firesOn) fires.addTo(map);
     $('#fires').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); store.set('fires', on ? 'on' : 'off'); on ? fires.addTo(map) : map.removeLayer(fires); };
     AN.map = map; AN.sat = cur; AN.view = view; AN.day = day; AN.raw = null;
+    applyLook('earth'); mapChat($('#echat'), 'earth');
     map.on('movestart', () => { $('#enh').style.display = 'none'; $('#swipe').hidden = true; });
     map.on('moveend', () => { store.set('mapview', JSON.stringify({c: [map.getCenter().lat, map.getCenter().lng], z: map.getZoom()})); AN.raw = null; if (store.get('enh') && store.get('enh') !== 'none' || store.get('mask')) enhance(); });
     $('#swipeR').oninput = () => drawEnhanced();
@@ -701,6 +739,206 @@ function spectral(s){
   if (/^VIIRS_(SNPP|NOAA20)/.test(v)) out.push(['snow', 'Snow & ice vs cloud', pre + '_CorrectedReflectance_BandsM3-I3-M11', 'Bands M3-I3-M11: snow and ice show red, liquid-water cloud shows white.'], ['burn', 'Burn scars', pre + '_CorrectedReflectance_BandsM11-I2-I1', 'Bands M11-I2-I1: burned land shows red-brown, healthy vegetation green, active fire bright orange.']);
   if (/^MODIS_/.test(v)) out.push(['snow', 'Snow & ice vs cloud', pre + '_CorrectedReflectance_Bands367', 'Bands 3-6-7: snow and ice show red, liquid-water cloud shows white.'], ['burn', 'Burn scars', pre + '_CorrectedReflectance_Bands721', 'Bands 7-2-1: burned land shows red-brown, vegetation green.']);
   return out;
+}
+/* ---------- map tooling shared by the Satellites map and the Earth map ----------
+   GibsLayer: draws GIBS tiles on canvases so that (1) "no data" black (polar night, gaps between passes) turns
+   transparent and NASA's Blue Marble underneath shows through, and (2) when you zoom past the satellite's native
+   detail, an AI super-resolution model (Swin2SR, running in your browser) redraws the tile instead of a blurry stretch. */
+const BLUE_MARBLE = [`${GIBS}/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg`, `${GIBS}/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg`];
+const NIGHT_LIGHTS = [`${GIBS}/VIIRS_Black_Marble/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png`, `${GIBS}/VIIRS_CityLights_2012/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg`];
+const loadImg = url => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('tile')); i.src = url; });
+const SR = {pipe: null, loading: null, failed: false, err: '', q: [], running: false, cache: new Map(), done: 0};
+async function srPipe(){
+  if (SR.pipe || SR.failed) return SR.pipe;
+  SR.loading ||= (async () => {
+    try {
+      const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
+      SR.T = T;
+      for (const opt of [{device: 'webgpu', dtype: 'fp32'}, {dtype: 'q8'}, {dtype: 'fp32'}]) {
+        try { SR.pipe = await T.pipeline('image-to-image', 'Xenova/swin2SR-lightweight-x2-64', opt); SR.device = opt.device || 'cpu'; break; } catch (e) { SR.err = e.message; }
+      }
+      if (!SR.pipe) SR.failed = true;
+    } catch (e) { SR.failed = true; SR.err = e.message; }
+    aiBadges();
+  })();
+  await SR.loading; return SR.pipe;
+}
+async function srUpscale(canvas){ // 2x super-resolution of a small canvas; null if the model isn't available
+  const p = await srPipe(); if (!p) return null;
+  const out = await p(SR.T.RawImage.fromCanvas(canvas));
+  return (Array.isArray(out) ? out[0] : out).toCanvas();
+}
+function srQueue(job){ SR.q.push(job); aiBadges(); srRun(); }
+async function srRun(){
+  if (SR.running) return; SR.running = true;
+  while (SR.q.length) {
+    const job = SR.q.pop(); // newest first: the tiles you're looking at now
+    if (!job.tile.isConnected) continue;
+    try { const up = await srUpscale(job.crop); if (up && job.tile.isConnected) { job.apply(up); SR.cache.set(job.key, up); SR.done++; } } catch (e) { SR.failed = true; SR.err = e.message; SR.q = []; }
+    aiBadges(); await new Promise(r => setTimeout(r, 0));
+  }
+  SR.running = false; aiBadges();
+}
+function aiBadges(){
+  const txt = SR.failed ? 'AI enhance unavailable here: normal zoom' : SR.loading && !SR.pipe ? 'AI enhance: loading model (first time only)…'
+    : SR.q.length ? `AI enhancing ${SR.q.length} tile${SR.q.length === 1 ? '' : 's'}…` : SR.done ? 'AI-enhanced beyond native detail' : '';
+  document.querySelectorAll('.aibadge').forEach(b => { b.textContent = txt; b.style.display = txt ? '' : 'none'; });
+}
+const GibsLayer = window.L ? L.GridLayer.extend({
+  // urls: list of templates tried in order; native: deepest zoom the source has; fill: make "no data" black transparent; ai: allow AI over-zoom
+  createTile(c, done){
+    const tile = document.createElement('canvas'); tile.width = tile.height = 256;
+    const o = this.options, native = o.native, d = Math.max(0, c.z - native), k = 1 << d;
+    const z = c.z - d, x = c.x >> d, y = c.y >> d, n = 1 << z, wx = ((x % n) + n) % n, s = 256 / k, ox = (c.x % k) * s, oy = (c.y % k) * s;
+    const key = `${o.urls[0]}|${c.z}/${c.x}/${c.y}`;
+    const tryUrl = async i => {
+      if (i >= o.urls.length) throw new Error('no tile');
+      try { return await loadImg(o.urls[i].replace('{z}', z).replace('{y}', y).replace('{x}', wx)); } catch (e) { return tryUrl(i + 1); }
+    };
+    tryUrl(0).then(img => {
+      const g = tile.getContext('2d'); g.imageSmoothingQuality = 'high';
+      const cached = d && SR.cache.get(key);
+      if (cached) g.drawImage(cached, 0, 0, 256, 256); else g.drawImage(img, ox, oy, s, s, 0, 0, 256, 256);
+      if (o.fill) { try { const im = g.getImageData(0, 0, 256, 256), p = im.data; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] < 18) p[i + 3] = 0; g.putImageData(im, 0, 0); } catch (e) {} }
+      if (d && !cached && o.ai && store.get('aienh') !== 'off' && !SR.failed) {
+        const crop = document.createElement('canvas'); crop.width = crop.height = Math.max(8, s);
+        crop.getContext('2d').drawImage(img, ox, oy, s, s, 0, 0, crop.width, crop.height);
+        try { crop.getContext('2d').getImageData(0, 0, 1, 1);
+          srQueue({tile, key, crop, apply: up => { const g2 = tile.getContext('2d'); g2.clearRect(0, 0, 256, 256); g2.imageSmoothingQuality = 'high'; g2.drawImage(up, 0, 0, 256, 256);
+            if (o.fill) { const im = g2.getImageData(0, 0, 256, 256), p = im.data; for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] < 18) p[i + 3] = 0; g2.putImageData(im, 0, 0); } }});
+        } catch (e) {}
+      }
+      done(null, tile);
+    }).catch(e => done(null, tile)); // missing tile: stay transparent so the layer below shows
+    return tile;
+  }
+}) : null;
+const gibsLayer = (urls, opt) => new GibsLayer({urls: [].concat(urls), native: 9, fill: true, ai: true, maxZoom: 14, ...opt});
+const blueMarble = () => gibsLayer(BLUE_MARBLE, {native: 8, fill: false, ai: false, zIndex: 1});
+// keep the world filling the frame: no grey/black above the poles, no zooming out past one world height
+function fitWorld(map, el){
+  map.setMaxBounds([[-85.05, -1e5], [85.05, 1e5]]); map.options.maxBoundsViscosity = 1;
+  const minZ = () => Math.max(1, Math.ceil(Math.log2(Math.max(el.clientHeight, 256) / 256)));
+  map.setMinZoom(minZ()); if (map.getZoom() < minZ()) map.setZoom(minZ());
+  new ResizeObserver(() => { map.setMinZoom(minZ()); if (map.getZoom() < minZ()) map.setZoom(minZ()); }).observe(el);
+  const badge = L.control({position: 'bottomleft'}); badge.onAdd = () => { const d = L.DomUtil.create('div', 'aibadge'); d.style.display = 'none'; return d; }; badge.addTo(map); aiBadges();
+}
+
+/* image adjustments the chat can make, live on the map (CSS/SVG filters: instant, and they stay while you pan) */
+const LOOK0 = {b: 1, c: 1, s: 1, sharp: 0, pal: ''};
+const LOOK = {earth: {...LOOK0, ...JSON.parse(store.get('look-earth') || '{}')}, orbit: {...LOOK0, pal: 'mono', ...JSON.parse(store.get('look-orbit') || '{}')}};
+function applyLook(kind){
+  const m = kind === 'earth' ? AN.map : orbit.map, L0 = LOOK[kind]; if (!m) return;
+  store.set('look-' + kind, JSON.stringify(L0));
+  const svg = L0.pal === 'heat' ? (L0.sharp ? 'url(#heat-sh1)' : 'url(#heat)') : L0.sharp ? `url(#sh${Math.min(2, L0.sharp)})` : '';
+  const css = [L0.pal === 'mono' ? 'grayscale(1)' : '', `brightness(${L0.b.toFixed(2)})`, `contrast(${L0.c.toFixed(2)})`, L0.pal === 'mono' ? '' : `saturate(${L0.s.toFixed(2)})`, svg].filter(Boolean).join(' ');
+  m.getPane('tilePane').style.filter = css;
+}
+const lookText = L0 => `brightness ${Math.round(L0.b * 100)}%, contrast ${Math.round(L0.c * 100)}%${L0.pal === 'mono' ? ', black and white' : L0.pal === 'heat' ? ', heat colours' : `, colour ${Math.round(L0.s * 100)}%`}${L0.sharp ? `, sharpening ${L0.sharp === 1 ? 'on' : 'strong'}` : ''}`;
+
+/* the map chat: image commands are handled here; questions go to the same engine as the main Ask box */
+const PLACES = {'phoenix': [33.45, -112.07], 'los angeles': [34.05, -118.25], 'denver': [39.74, -104.99], 'austin': [30.27, -97.74], 'miami': [25.76, -80.19], 'new york': [40.71, -74.01],
+  'london': [51.5, -0.12], 'paris': [48.86, 2.35], 'tokyo': [35.68, 139.69], 'sydney': [-33.87, 151.21], 'cairo': [30.04, 31.24], 'mumbai': [19.08, 72.88], 'sao paulo': [-23.55, -46.63],
+  'california': [37, -119.5], 'florida': [28, -81.7], 'texas': [31, -99.5], 'alaska': [64, -150], 'hawaii': [20.8, -156.3], 'amazon': [-4, -62], 'sahara': [23, 12], 'australia': [-25, 134], 'europe': [50, 10], 'africa': [5, 20]};
+async function mapCommand(kind, q){
+  const s = q.toLowerCase(), m = kind === 'earth' ? AN.map : orbit.map, L0 = LOOK[kind], said = [];
+  let did = false;
+  const more = /\b(more|increase|higher|boost|up|raise)\b/.test(s), less = /\b(less|decrease|lower|reduce|down)\b/.test(s);
+  if (/\b(reset|original|undo|normal|default)\b/.test(s)) { Object.assign(L0, {...LOOK0, pal: kind === 'orbit' ? 'mono' : ''}); said.push('Back to the original look.'); did = true; }
+  if (/bright|lighte?n|lighter|too dark|darkness down/.test(s) && !/less bright|too bright/.test(s)) { L0.b = Math.min(2.2, L0.b * 1.2); did = true; }
+  if (/dark(en|er)|dimm?(er)?\b|too bright|less bright|lightness down/.test(s)) { L0.b = Math.max(0.4, L0.b / 1.2); did = true; }
+  if (/contrast/.test(s)) { L0.c = less ? Math.max(0.5, L0.c / 1.2) : Math.min(2.2, L0.c * 1.2); did = true; }
+  if (/vivid|saturat|colou?rful|more colou?r/.test(s)) { L0.s = less ? Math.max(0, L0.s / 1.3) : Math.min(3, L0.s * 1.3); if (L0.pal === 'mono') L0.pal = ''; did = true; }
+  if (/black and white|grayscale|greyscale|mono(chrome)?\b|gr[ae]y\b/.test(s)) { L0.pal = 'mono'; did = true; }
+  if (/\bheat\b|false colou?r|thermal|heat ?map/.test(s)) { L0.pal = 'heat'; did = true; }
+  if (/natural|true colou?r|in colou?r|full colou?r|normal colou?r/.test(s) && !/snow|burn/.test(s)) { L0.pal = ''; did = true; }
+  if (/sharp|definition|crisp|clearer|detail|resolution|focus/.test(s)) { L0.sharp = less ? Math.max(0, L0.sharp - 1) : Math.min(2, L0.sharp + 1); did = true;
+    if (!less && kind === 'earth') { store.set('aienh', 'on'); $('#aiz')?.setAttribute('aria-pressed', 'true'); said.push('AI super-resolution is on: zoom in past the native detail and tiles are redrawn by the AI model.'); } }
+  if (/\benhance|improve|make it (look )?better|clean (it )?up/.test(s) && !did) { L0.c = Math.max(L0.c, 1.15); L0.s = Math.max(L0.s, 1.15); L0.sharp = Math.max(L0.sharp, 1); did = true;
+    if (kind === 'earth') { store.set('aienh', 'on'); $('#aiz')?.setAttribute('aria-pressed', 'true'); }
+    said.push(kind === 'earth' ? 'Enhanced: a little more contrast and colour, light sharpening, and AI super-resolution when you zoom in close.' : 'Enhanced: a little more contrast and colour, with light sharpening.'); }
+  if (/(turn|switch) off (the )?ai|ai (enhance )?off|no ai/.test(s)) { store.set('aienh', 'off'); $('#aiz')?.setAttribute('aria-pressed', 'false'); said.push('AI super-resolution is off. Zoomed-in tiles are plain stretched pixels again.'); did = true; }
+  if (did) { applyLook(kind); if (/AI super|AI enhance/.test(said.join(' ')) && kind === 'earth') m.eachLayer(l => l.redraw && l.options?.ai && l.redraw()); return (said.length ? said.join(' ') + ' ' : '') + (/\b(reset|original|undo|normal|default)\b/.test(s) ? '' : `Now: ${lookText(L0)}. Say "reset" for the original.`); }
+  // map moves
+  if (/zoom in|closer/.test(s)) { m.zoomIn(); return 'Zoomed in.' + (kind === 'earth' && m.getZoom() >= 9 ? ' Past this level the AI redraws tiles (and 30 m detail appears where Landsat or Sentinel-2 passed recently).' : ''); }
+  if (/zoom out|further|whole (world|earth)/.test(s)) { /whole/.test(s) ? m.setZoom(m.getMinZoom()) : m.zoomOut(); return 'Zoomed out.'; }
+  const ll = s.match(/(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)/), place = Object.keys(PLACES).find(p => s.includes(p));
+  if (/\b(go to|show me|fly to|take me to|zoom to|center on|centre on)\b/.test(s) && (ll || place)) { const t = ll ? [+ll[1], +ll[2]] : PLACES[place]; m.setView(t, Math.max(m.getZoom(), kind === 'earth' ? 6 : 3)); return `Moved to ${place ? place.replace(/\b\w/g, c => c.toUpperCase()) : fmtLL(t[0], t[1])}.`; }
+  // spectral views
+  const want = /snow|ice/.test(s) ? 'snow' : /burn|scar/.test(s) ? 'burn' : /night ?lights|city lights|at night/.test(s) ? 'night' : /true colou?r/.test(s) ? 'tc' : '';
+  if (want && /\b(show|switch|view|see|use|turn on)\b/.test(s)) {
+    if (kind === 'orbit') { setOrbitView(want); return `Showing ${OVIEWS.find(v => v[0] === want)[1].toLowerCase()} on the satellites map.`; }
+    if (want !== 'night') { store.set('earthview', want); renderFeed(); return `Switched the Earth map to the ${want === 'tc' ? 'true colour' : want === 'snow' ? 'snow and ice vs cloud' : 'burn scar'} view.`; }
+  }
+  // a satellite by name: put it on the map and say where it is
+  if (kind === 'orbit' && /\b(where|find|locate|track|follow|position|show me)\b/.test(s)) {
+    const sat = SATS.find(x => { const n = x.name.replace(/\s*\(.*\)/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return new RegExp(`\\b${n}\\b`, 'i').test(q); });
+    if (sat) {
+      if (sat.fixed) return `${sat.name} (${sat.agency}) sits at ${sat.fixed}, ${sat.fixed === 'L1' ? '1.5 million km toward the Sun' : sat.fixed === 'L2' ? '1.5 million km away from the Sun' : 'far from Earth'}, so it isn't drawn as a dot. It measures: ${sat.measures}.`;
+      const p = orbit.pos[sat.id] || await satPos(sat.id);
+      flyTo(sat.id);
+      return p ? `${sat.name} (${sat.agency}) is over ${fmtLL(p.lat, p.lon)}, ${km(p.alt)} up, as of ${local(new Date())}. It measures: ${sat.measures}. I've centred the map on it.` : `${sat.name}: I couldn't work out its position right now (orbit data didn't load). It measures: ${sat.measures}.`;
+    }
+    const name = (q.match(/(?:where(?:'s| is)|find|locate|track|follow|position of|show me)\s+(?:the\s+)?(.+?)[?.!]*$/i) || [])[1];
+    if (name && name.length > 1) {
+      const key = nkey(name.replace(/\b(satellite|space ?station|now|right now|currently)\b/gi, '')) || nkey(name);
+      const want = /^(ISS|INTERNATIONALSPACESTATION)$/.test(key) ? 'ISS' : /^(TIANGONG|CSS|CHINESESPACESTATION)$/.test(key) ? 'CSS' : key;
+      for (const g of ['stations', 'science', 'weather', 'resource', 'gps-ops', 'geo', 'active']) {
+        let list; try { list = await group(g); } catch (e) { continue; }
+        const r = list.find(x => keysOf(x.name).has(want)) || (want.length >= 4 && list.find(x => nkey(x.name).startsWith(want)));
+        if (r) {
+          const p = propagate(r, new Date());
+          if (!p) break;
+          orbit.map.setView([p.lat, p.lon], 3);
+          L.popup({className: 'sat-pop'}).setLatLng([p.lat, p.lon]).setContent(`<b>${esc(r.name)}</b><br>${esc(fmtLL(p.lat, p.lon))} · ${esc(km(p.alt))} up<br>${esc(local(new Date()))}`).openOn(orbit.map);
+          return `${r.name} (NORAD ${r.norad}) is over ${fmtLL(p.lat, p.lon)}, ${km(p.alt)} up, as of ${local(new Date())}, from CelesTrak's ${g === 'active' ? 'active-satellite' : g} list. It isn't in our data catalog, so I can only show where it is. I've centred the map on it.`;
+        }
+      }
+      return `I couldn't find a satellite called "${name}" in CelesTrak's lists. Try its official name or NORAD number.`;
+    }
+  }
+  return null; // not a map command: let the question engine answer
+}
+function mapChat(el, kind){
+  const hints = kind === 'earth' ? ['Enhance the image', 'Brighter', 'More contrast', 'Increase definition', 'Show snow and ice', 'What do you see here?']
+    : ['Where is the ISS?', 'Which satellites watch the oceans?', 'Show night lights', 'Heat colours', 'Brighter', 'Reset'];
+  el.innerHTML = `<h4 class="cond">ASK THE MAP</h4><div class="mthread" aria-live="polite"><div class="m">${kind === 'earth' ? 'Ask about this view, or tell me how to change the picture: brighter, darker, more contrast, sharper, enhance, black and white, heat colours, reset.' : 'Ask about any satellite (where it is, what it measures), or change the picture: show snow and ice, burn scars, night lights; brighter, contrast, heat colours, reset.'}</div></div>
+    <form class="mform"><input type="text" aria-label="Ask the map" placeholder="${kind === 'earth' ? 'e.g. enhance, brighter, what do you see?' : 'e.g. where is Landsat 9?'}"><button type="submit" aria-label="Send">↑</button></form>
+    <div class="mchips">${hints.map(x => `<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>`;
+  const th = el.querySelector('.mthread'), inp = el.querySelector('input');
+  const say = (cls, t) => { const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = t; th.append(d); th.scrollTop = th.scrollHeight; return d; };
+  const go = async q => {
+    q = q.trim(); if (!q) return; say('you', q); inp.value = '';
+    const pending = say('ai', '…');
+    try {
+      const cmd = await mapCommand(kind, q);
+      if (cmd) { pending.textContent = cmd; return; }
+      if (!state.live.x && !state.live.w && !state.live.k) await refreshLive();
+      const a = await answer(q);
+      pending.textContent = a.text;
+    } catch (e) { pending.textContent = 'Something went wrong answering that. Try rephrasing.'; }
+    th.scrollTop = th.scrollHeight;
+  };
+  el.querySelector('form').onsubmit = e => { e.preventDefault(); go(inp.value); };
+  el.querySelectorAll('.mchips button').forEach(b => b.onclick = () => go(b.textContent));
+}
+
+/* the Satellites map's own views and colours */
+const OVIEWS = [['tc', 'True colour', 'VIIRS_NOAA20_CorrectedReflectance_TrueColor'], ['snow', 'Snow & ice vs cloud', 'VIIRS_NOAA20_CorrectedReflectance_BandsM3-I3-M11'], ['burn', 'Burn scars', 'VIIRS_NOAA20_CorrectedReflectance_BandsM11-I2-I1'], ['night', 'Night lights', null]];
+const OCOLORS = [['mono', 'Black & white'], ['', 'Colour'], ['contrast', 'High contrast'], ['heat', 'Heat colours']];
+function setOrbitView(v){ store.set('oview', v); orbit.view = v; if (orbit.top) { orbit.map.removeLayer(orbit.top); } orbit.top = orbitTop().addTo(orbit.map); renderOrbitTools(); }
+function orbitTop(){
+  const v = OVIEWS.find(x => x[0] === (store.get('oview') || 'tc')) || OVIEWS[0];
+  return v[0] === 'night' ? gibsLayer(NIGHT_LIGHTS, {native: 8, fill: false, ai: false, zIndex: 2}) : gibsLayer(gibsUrl(v[2], isoDay(new Date(Date.now() - 864e5)), 'jpg'), {zIndex: 2, ai: false});
+}
+function renderOrbitTools(){
+  const v = store.get('oview') || 'tc', L0 = LOOK.orbit, col = L0.pal === 'heat' ? 'heat' : L0.pal === 'mono' ? 'mono' : L0.c >= 1.4 ? 'contrast' : '';
+  $('#otools').innerHTML = `<div class="row"><span class="cond lab">Spectral view</span>${OVIEWS.map(x => `<button type="button" class="chip" data-oview="${x[0]}" aria-pressed="${x[0] === v}">${esc(x[1])}</button>`).join('')}</div>
+    <div class="row"><span class="cond lab">Colour</span>${OCOLORS.map(x => `<button type="button" class="chip" data-ocol="${x[0]}" aria-pressed="${x[0] === col}">${esc(x[1])}</button>`).join('')}</div>`;
+  $('#otools').querySelectorAll('[data-oview]').forEach(b => b.onclick = () => setOrbitView(b.dataset.oview));
+  $('#otools').querySelectorAll('[data-ocol]').forEach(b => b.onclick = () => {
+    const c = b.dataset.ocol; Object.assign(L0, {pal: c === 'mono' ? 'mono' : c === 'heat' ? 'heat' : '', c: c === 'contrast' ? 1.6 : 1, b: c === 'contrast' ? 0.95 : L0.b, s: c === 'contrast' ? 1.3 : 1});
+    applyLook('orbit'); renderOrbitTools(); });
 }
 const ENHANCE = [['none', 'Original'], ['auto', 'Auto contrast'], ['sharp', 'Sharpen'], ['dehaze', 'Cut haze'], ['vivid', 'Vivid']];
 const MASKS = [['cloud', 'Cloud'], ['water', 'Water'], ['veg', 'Vegetation'], ['haze', 'Haze / smoke'], ['burn', 'Burned / dark soil'], ['fire', 'Fire']];
@@ -899,9 +1137,13 @@ const LAYERS = [['catalog', 'Our satellites'], ['active', 'All active satellites
 const orbit = {map: null, marks: {}, dots: null, layer: store.get('layer') || 'catalog', pos: {}, busy: false};
 function orbitBase(){
   if (!window.L || orbit.map) return;
-  orbit.map = L.map('orbitmap', {worldCopyJump: true, zoomControl: false, minZoom: 1, preferCanvas: true}).setView([10, -40], 1);
-  L.tileLayer(`${GIBS}/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${isoDay(new Date(Date.now() - 864e5))}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`, {maxNativeZoom: 9, attribution: 'NASA GIBS · orbits CelesTrak'}).addTo(orbit.map);
+  orbit.map = L.map('orbitmap', {worldCopyJump: true, zoomControl: true, minZoom: 1, maxZoom: 9, preferCanvas: true}).setView([20, -40], 2);
+  orbit.map.attributionControl.addAttribution('NASA GIBS (VIIRS, Blue Marble) · orbits CelesTrak');
+  blueMarble().addTo(orbit.map);
+  orbit.top = orbitTop().addTo(orbit.map);
   orbit.dots = L.layerGroup().addTo(orbit.map);
+  fitWorld(orbit.map, $('#orbitmap'));
+  applyLook('orbit'); renderOrbitTools(); mapChat($('#ochat'), 'orbit');
 }
 function drawFallback(pts){
   const el = $('#orbitmap'), small = pts.length > 400;
@@ -1068,6 +1310,7 @@ async function ask(q){
   if (a.tab) { state.active = a.tab; renderFeed(); }
 }
 
+window.SE = {orbit, AN, SR, LOOK}; // handy in the browser console when debugging
 /* wiring */
 $('#today').textContent = new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
 $('#suggest').innerHTML = SUGGEST.map(s => `<button type="button" class="chip">${esc(s)}</button>`).join('');
